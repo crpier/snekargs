@@ -1,0 +1,212 @@
+# Static fish completion for tiny. Regenerate after CLI changes.
+function _snekargs_8950abfda7b72763_offer --argument-names prefix candidate description
+    set -l head (string sub -l (string length -- "$prefix") -- "$candidate")
+    if test "$head" = "$prefix"
+        printf '%s\t%s\n' "$candidate" "$description"
+    end
+end
+function _snekargs_8950abfda7b72763_values --argument-names value_id prefix attachment
+    switch "$value_id"
+        case 0
+        case 1
+        case 2
+        case 3
+            _snekargs_8950abfda7b72763_offer "$prefix" "$attachment"'casual' 'Choose the greeting style.'
+            _snekargs_8950abfda7b72763_offer "$prefix" "$attachment"'formal' 'Choose the greeting style.'
+        case 4
+        case 5
+        case 6
+            set -l offset (math (string length -- "$attachment") + 1)
+            set -l path_prefix (string sub -s $offset -- "$prefix")
+            for path in (__fish_complete_path "$path_prefix")
+                printf '%s%s\n' "$attachment" "$path"
+            end
+        case 7
+            _snekargs_8950abfda7b72763_offer "$prefix" "$attachment"'words' 'What to count. An empty file has zero lines.'
+            _snekargs_8950abfda7b72763_offer "$prefix" "$attachment"'lines' 'What to count. An empty file has zero lines.'
+        case 8
+    end
+end
+function _snekargs_8950abfda7b72763_short --argument-names node flag
+    switch "$node:$flag"
+        case '0:-v'
+            printf '%s\t%s\n' flag 0
+        case '1:-n'
+            printf '%s\t%s\n' value 2
+        case '1:-t'
+            printf '%s\t%s\n' value 4
+        case '2:-u'
+            printf '%s\t%s\n' value 7
+    end
+end
+function _snekargs_8950abfda7b72763
+    set -l tokens (commandline -opc)
+    set -e tokens[1]
+    set -l prefix (commandline -ct)
+    set -l node 0
+    set -l position 0
+    set -l ended 0
+    set -l pending -1
+    set -l fresh 1
+    set -l builtin 0
+    set -l seen
+    set -l kind unknown
+    set -l value_id -1
+    set -l target -1
+    for token in $tokens
+        if test $builtin = 1; return; end
+        if test $fresh = 1; and test "$token" = completion
+            set builtin 1; set fresh 0; continue
+        end
+        set fresh 0
+        if test $pending -ge 0; set pending -1; continue; end
+        if test $ended = 0; and test "$token" = --
+            set ended 1; continue
+        end
+        if test $ended = 0
+            set -l flag (string split -m 1 '=' -- "$token")[1]
+            set kind unknown; set value_id -1; set target -1
+            switch "$node:$flag"
+                case '0:--verbose'
+                    set kind flag; set value_id 0
+                case '0:-v'
+                    set kind flag; set value_id 0
+                case '0:--version'
+                    set kind flag; set value_id 8
+                case '0:greet'
+                    set kind command; set target 1
+                case '0:count'
+                    set kind command; set target 2
+                case '1:--times'
+                    set kind value; set value_id 2
+                case '1:-n'
+                    set kind value; set value_id 2
+                case '1:--style'
+                    set kind value; set value_id 3
+                case '1:--tags'
+                    set kind value; set value_id 4
+                case '1:-t'
+                    set kind value; set value_id 4
+                case '1:--punctuation'
+                    set kind flag; set value_id 5
+                case '1:--no-punctuation'
+                    set kind flag; set value_id 5
+                case '2:--unit'
+                    set kind value; set value_id 7
+                case '2:-u'
+                    set kind value; set value_id 7
+            end
+            if test "$kind" = command; and test "$flag" = "$token"
+                set node $target; set position 0; set seen
+                set fresh 1; continue
+            end
+            if contains -- "$kind" flag value
+                set -a seen "$value_id"
+                if test "$kind" = value; and test "$flag" = "$token"
+                    set pending $value_id
+                end
+                continue
+            end
+            if string match -rq -- "^-[^-]" "$token"; and not string match -q -- "--*" "$token"
+                set -l rest (string sub -s 2 -- "$token")
+                set -l valid 0
+                while test -n "$rest"
+                    set -l short -(string sub -l 1 -- "$rest")
+                    set rest (string sub -s 2 -- "$rest")
+                    set -l meta (string split "	" -- (_snekargs_8950abfda7b72763_short $node "$short"))
+                    if test (count $meta) -ne 2; set valid 0; break; end
+                    set valid 1; set -a seen $meta[2]
+                    if test "$meta[1]" = value
+                        if test -z "$rest"; set pending $meta[2]; end
+                        break
+                    end
+                end
+                if test $valid = 1; continue; end
+            end
+            if string match -q -- '--*' "$token"; return; end
+        end
+        set position (math $position + 1)
+    end
+    if test $builtin = 1
+        for shell in bash zsh fish
+            _snekargs_8950abfda7b72763_offer "$prefix" "$shell" ''
+        end
+        return
+    end
+    if test $pending -ge 0
+        _snekargs_8950abfda7b72763_values $pending "$prefix" ''; return
+    end
+    if test $ended = 0; and string match -q -- '-*=*' "$prefix"
+        set -l flag (string split -m 1 '=' -- "$prefix")[1]
+        switch "$node:$flag"
+            case '1:--times'
+                _snekargs_8950abfda7b72763_values 2 "$prefix" "$flag="
+            case '1:-n'
+                _snekargs_8950abfda7b72763_values 2 "$prefix" "$flag="
+            case '1:--style'
+                _snekargs_8950abfda7b72763_values 3 "$prefix" "$flag="
+            case '1:--tags'
+                _snekargs_8950abfda7b72763_values 4 "$prefix" "$flag="
+            case '1:-t'
+                _snekargs_8950abfda7b72763_values 4 "$prefix" "$flag="
+            case '2:--unit'
+                _snekargs_8950abfda7b72763_values 7 "$prefix" "$flag="
+            case '2:-u'
+                _snekargs_8950abfda7b72763_values 7 "$prefix" "$flag="
+        end
+        return
+    end
+    if test $ended = 0; and string match -rq -- "^-[^-]" "$prefix"; and not string match -q -- "--*" "$prefix"
+        set -l rest (string sub -s 2 -- "$prefix")
+        set -l attachment -
+        while test -n "$rest"
+            set -l letter (string sub -l 1 -- "$rest")
+            set rest (string sub -s 2 -- "$rest")
+            set attachment "$attachment$letter"
+            set -l meta (string split "	" -- (_snekargs_8950abfda7b72763_short $node "-$letter"))
+            if test (count $meta) -ne 2; break; end
+            if test "$meta[1]" = value
+                if test -n "$rest"
+                    _snekargs_8950abfda7b72763_values $meta[2] "$prefix" "$attachment"; return
+                end
+                break
+            end
+        end
+    end
+    if test $ended = 0
+        switch "$node"
+            case 0
+                if not contains -- '0' $seen; _snekargs_8950abfda7b72763_offer "$prefix" '--verbose' 'Print the validated command as JSON to stderr.'; end
+                if not contains -- '0' $seen; _snekargs_8950abfda7b72763_offer "$prefix" '-v' 'Print the validated command as JSON to stderr.'; end
+                if not contains -- '8' $seen; _snekargs_8950abfda7b72763_offer "$prefix" '--version' 'Show version and exit.'; end
+                _snekargs_8950abfda7b72763_offer "$prefix" 'greet' 'Say hello, with a few optional flourishes.'
+                _snekargs_8950abfda7b72763_offer "$prefix" 'count' 'Count words or lines in a UTF-8 text file. (delegated)'
+            case 1
+                if not contains -- '2' $seen; _snekargs_8950abfda7b72763_offer "$prefix" '--times' 'Repeat the greeting, between one and five times.'; end
+                if not contains -- '2' $seen; _snekargs_8950abfda7b72763_offer "$prefix" '-n' 'Repeat the greeting, between one and five times.'; end
+                if not contains -- '3' $seen; _snekargs_8950abfda7b72763_offer "$prefix" '--style' 'Choose the greeting style.'; end
+                _snekargs_8950abfda7b72763_offer "$prefix" '--tags' 'Append a tag. Repeat this option for more tags.'
+                _snekargs_8950abfda7b72763_offer "$prefix" '-t' 'Append a tag. Repeat this option for more tags.'
+                if not contains -- '5' $seen; _snekargs_8950abfda7b72763_offer "$prefix" '--punctuation' 'Finish each greeting with an exclamation mark.'; end
+                if not contains -- '5' $seen; _snekargs_8950abfda7b72763_offer "$prefix" '--no-punctuation' 'Finish each greeting with an exclamation mark.'; end
+            case 2
+                if not contains -- '7' $seen; _snekargs_8950abfda7b72763_offer "$prefix" '--unit' 'What to count. An empty file has zero lines.'; end
+                if not contains -- '7' $seen; _snekargs_8950abfda7b72763_offer "$prefix" '-u' 'What to count. An empty file has zero lines.'; end
+        end
+        _snekargs_8950abfda7b72763_offer "$prefix" --help 'Show help and exit.'
+        if test $fresh = 1
+            _snekargs_8950abfda7b72763_offer "$prefix" completion 'Print a static shell completion script.'
+        end
+    end
+    switch "$node"
+        case 1
+            if test $position = 0
+                _snekargs_8950abfda7b72763_values 1 "$prefix" ''
+            end
+        case 2
+            if test $position = 0
+                _snekargs_8950abfda7b72763_values 6 "$prefix" ''
+            end
+    end
+end
+complete -c 'tiny' -f -a '(_snekargs_8950abfda7b72763)'

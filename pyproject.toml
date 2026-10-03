@@ -1,0 +1,56 @@
+[project]
+name = "snekargs"
+version = "0.1.0"
+description = "Typed CLI parsing with Pydantic models and argparse"
+keywords = ["argparse", "cli", "pydantic", "typing"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+]
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.14"
+dependencies = [
+    "pydantic>=2.13.4,<3",
+]
+
+[project.urls]
+Repository = "https://github.com/crpier/snekargs"
+Issues = "https://github.com/crpier/snekargs/issues"
+
+[dependency-groups]
+dev = [
+    "coverage>=7.16.1",
+    "hypothesis>=6.168.0",
+    "pexpect>=4.9",
+    "ruff>=0.16.8",
+    "snektest>=0.16.0",
+    "ty>=0.0.82",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/snekargs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ty.environment]
+python-version = "3.14"
+
+[tool.coverage.run]
+source = ["snekargs"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 90
+
+[tool.ruff.format]
+exclude = ["SPEC.md"]
